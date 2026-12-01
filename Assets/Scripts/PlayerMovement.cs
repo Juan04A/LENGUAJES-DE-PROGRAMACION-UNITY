@@ -8,6 +8,9 @@ public class PlayerMovement : MonoBehaviour
     public Transform groundCheck;
     public LayerMask groundLayer;
 
+    public AudioSource audioSource;
+    public AudioClip jumpSound;
+
     private Rigidbody2D rb;
     private Animator animator;
     private float moveInput;
@@ -33,6 +36,7 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetButtonDown("Jump") && isGrounded)
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            audioSource.PlayOneShot(jumpsound);
         }
 
         animator.SetBool("isJumping", !isGrounded);
