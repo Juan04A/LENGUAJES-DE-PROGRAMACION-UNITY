@@ -71,7 +71,8 @@ public class PlayerMovement : MonoBehaviour
         else if (moveInput < 0)
             transform.localScale = new Vector3(-2, 2, 2);
 
-        isGrounded = Physics2D.OverlapCircle(groundCheck.position, 0.1f, groundLayer);
+        bool tocandoSuelo = Physics2D.OverlapCircle(groundCheck.position, 0.1f, groundLayer);
+        isGrounded = tocandoSuelo && rb.linearVelocity.y <= 0.1f;
 
         if (isGrounded)
             contadorCoyote = tiempoCoyote;

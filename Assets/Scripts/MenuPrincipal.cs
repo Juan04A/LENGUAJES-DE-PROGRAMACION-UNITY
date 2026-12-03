@@ -7,8 +7,15 @@ public class MenuPrincipal : MonoBehaviour
 
     public void Jugar()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(escenaJuego);
+        if (Fade.Instance != null)
+        {
+            Fade.Instance.CambiarEscena(escenaJuego);
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(escenaJuego);
+        }
     }
 
     public void Salir()

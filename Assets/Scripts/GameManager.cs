@@ -6,7 +6,7 @@ using TMPro;
 
 public class GameManager : MonoBehaviour
 {
-    private const string MONO_INICIO = "<mspace=0.6em>";
+    private const string MONO_INICIO = "<mspace=1em>";
     private const string MONO_FIN = "</mspace>";
 
     public static GameManager Instance;
@@ -24,9 +24,11 @@ public class GameManager : MonoBehaviour
     public AudioClip sonidoGameOver;
     public AudioClip sonidoVictoria;
     public AudioClip sonidoVidaExtra;
+    public AudioClip sonidoConteo;
     [Range(0f, 1f)] public float volumenGameOver = 0.5f;
     [Range(0f, 1f)] public float volumenVictoria = 0.5f;
     [Range(0f, 1f)] public float volumenVidaExtra = 0.6f;
+    [Range(0f, 1f)] public float volumenConteo = 0.4f;
     public int monedasParaVida = 100;
     public int diamantesParaVida = 3;
     public int digitosMonedas = 3;
@@ -36,9 +38,13 @@ public class GameManager : MonoBehaviour
     public float tiempoCelebrando = 1.5f;
     public float salidaMinima = 1.5f;
     public float pausaFinal = 0.3f;
+    public float pausaEntreLineas = 0.4f;
+    public float duracionConteo = 1.5f;
+    public float intervaloSonidoConteo = 0.06f;
     public string escenaMenu = "MenuPrincipal";
 
     private int score = 0;
+    private int puntajeAntesMeta = 0;
     private int monedas = 0;
     private int monedasTotales = 0;
     private int diamantes = 0;
@@ -67,6 +73,7 @@ public class GameManager : MonoBehaviour
 
     public void MultiplicarPuntaje(int factor)
     {
+        puntajeAntesMeta = score;
         multiplicadorMeta = factor;
         score *= factor;
         ActualizarHUD();
@@ -185,21 +192,65 @@ public class GameManager : MonoBehaviour
             victoriaPanel.SetActive(true);
 
         if (puntajeFinalText != null)
-            puntajeFinalText.text = "Monedas x " + monedasTotales
-                + "\nDiamantes x " + diamantes
-                + "\nBonus meta x" + multiplicadorMeta
-                + "\n\nPuntaje " + score;
+            yield return StartCoroutine(MostrarResumen());
+    }
+
+    IEnumerator MostrarResumen()
+    {
+        string texto = "Monedas x " + monedasTotales;
+        puntajeFinalText.text = texto;
+        yield return new WaitForSecondsRealtime(pausaEntreLineas);
+
+        texto += "\nDiamantes x " + diamantes;
+        puntajeFinalText.text = texto;
+        yield return new WaitForSecondsRealtime(pausaEntreLineas);
+
+        texto += "\nBonus meta x" + multiplicadorMeta;
+        puntajeFinalText.text = texto;
+        yield return new WaitForSecondsRealtime(pausaEntreLineas);
+
+        int inicio = multiplicadorMeta > 1 ? puntajeAntesMeta : 0;
+        float tiempo = 0f;
+        float siguienteSonido = 0f;
+
+        while (tiempo < duracionConteo)
+        {
+            tiempo += Time.unscaledDeltaTime;
+            int mostrado = (int)Mathf.Lerp(inicio, score, tiempo / duracionConteo);
+            puntajeFinalText.text = texto + "\n\nPuntaje " + mostrado;
+
+            if (sonidoConteo != null && efectos != null && tiempo >= siguienteSonido)
+            {
+                efectos.PlayOneShot(sonidoConteo, volumenConteo);
+                siguienteSonido += intervaloSonidoConteo;
+            }
+
+            yield return null;
+        }
+
+        puntajeFinalText.text = texto + "\n\nPuntaje " + score;
     }
 
     public void RestartGame()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        CambiarEscena(SceneManager.GetActiveScene().name);
     }
 
     public void IrAlMenu()
     {
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(escenaMenu);
+        CambiarEscena(escenaMenu);
+    }
+
+    void CambiarEscena(string escena)
+    {
+        if (Fade.Instance != null)
+        {
+            Fade.Instance.CambiarEscena(escena);
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(escena);
+        }
     }
 }
