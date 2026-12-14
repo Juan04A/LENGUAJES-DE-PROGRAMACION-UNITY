@@ -169,3 +169,6 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Capturas del README: fuera de Git LFS para poder subirlas desde la web
+docs/** -lfs !filter !diff !merge
